@@ -16,12 +16,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/csyang/use-gesture-taro.git",
+    "url": "git+https://github.com/cs-yang/use-gesture-taro.git",
     "directory": "packages/babel-plugin-use-gesture-taro"
   },
-  "homepage": "https://github.com/csyang/use-gesture-taro#readme",
+  "homepage": "https://github.com/cs-yang/use-gesture-taro#readme",
   "bugs": {
-    "url": "https://github.com/csyang/use-gesture-taro/issues"
+    "url": "https://github.com/cs-yang/use-gesture-taro/issues"
   },
   "license": "MIT",
   "peerDependencies": {
