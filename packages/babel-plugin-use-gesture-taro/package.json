@@ -1,6 +1,6 @@
 {
   "name": "babel-plugin-use-gesture-taro",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Babel plugin that redirects @use-gesture/react imports to the Taro runtime adapter",
   "main": "index.js",
   "files": [
