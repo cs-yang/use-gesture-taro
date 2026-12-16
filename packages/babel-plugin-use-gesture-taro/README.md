@@ -5,6 +5,8 @@
 - **小程序（weapp 等）**：编译期把对 `@use-gesture/react` 的导入改写到插件自带适配层，适配 Taro 的触摸事件，并在 `@use-gesture/core` 求值前补齐小程序运行环境。
 - **H5**：插件默认跳过改写，保留官方 `@use-gesture/react` 实现，直接使用浏览器原生 Pointer/Touch 事件，不需要额外的 H5 分支或 shim。
 
+**版本支持**：已支持并验证 `@use-gesture/react@10.3.1`（当前 npm 最新版本）及其依赖的 `@use-gesture/core@10.3.1`。业务代码无需降级，保持官方 API 写法即可。
+
 ---
 
 ## 1. Babel 配置（`babel.config.js`）
