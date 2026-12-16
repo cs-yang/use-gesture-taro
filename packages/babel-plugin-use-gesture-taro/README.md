@@ -185,3 +185,9 @@ H5 可以正常使用同一份手势代码，不需要改 import，也不需要�
    ```
 
    确认 `dist/common.js` 中包含适配层标记（如 `__useGestureTaroTarget`），且 `dist/pages` 中的页面逻辑正常引用手势模块。
+
+---
+
+## License
+
+[MIT](./LICENSE)

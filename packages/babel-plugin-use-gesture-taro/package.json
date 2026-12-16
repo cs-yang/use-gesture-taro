@@ -23,6 +23,7 @@
   "bugs": {
     "url": "https://github.com/csyang/use-gesture-taro/issues"
   },
+  "license": "MIT",
   "peerDependencies": {
     "@babel/core": "^7.24.4",
     "@use-gesture/react": ">=10.3.1"

@@ -102,3 +102,7 @@ npm run build:h5    # H5 生产构建
 完整的 Babel 配置、Taro 配置、插件选项、H5 行为和验证步骤见：
 
 - [`packages/babel-plugin-use-gesture-taro/README.md`](./packages/babel-plugin-use-gesture-taro/README.md)
+
+## License
+
+[MIT](./LICENSE)
