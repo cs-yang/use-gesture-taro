@@ -1,11 +1,21 @@
 # babel-plugin-use-gesture-taro 配置说明
 
-这个本地 Babel 插件让业务代码继续直接使用官方 `@use-gesture/react` API：
+这个 Babel 插件让业务代码继续直接使用官方 `@use-gesture/react` API：
 
 - **小程序（weapp 等）**：编译期把对 `@use-gesture/react` 的导入改写到插件自带适配层，适配 Taro 的触摸事件，并在 `@use-gesture/core` 求值前补齐小程序运行环境。
 - **H5**：插件默认跳过改写，保留官方 `@use-gesture/react` 实现，直接使用浏览器原生 Pointer/Touch 事件，不需要额外的 H5 分支或 shim。
 
 **版本支持**：已支持并验证 `@use-gesture/react@10.3.1`（当前 npm 最新版本）及其依赖的 `@use-gesture/core@10.3.1`。业务代码无需降级，保持官方 API 写法即可。
+
+---
+
+## 安装
+
+```bash
+npm install -D babel-plugin-use-gesture-taro
+```
+
+请确保项目中已安装 `@babel/core` 和 `@use-gesture/react`（`>=10.3.1`），并按下文配置 `babel.config.js` 与 `config/index.ts`。
 
 ---
 
@@ -25,20 +35,20 @@ module.exports = {
       }
     ]
   ],
-  plugins: [require.resolve('./packages/babel-plugin-use-gesture-taro')]
+  plugins: ['babel-plugin-use-gesture-taro']
 }
 ```
 
 注意：
 
-- 使用 `require.resolve(...)` 指向插件入口 `index.js`。
-- `babel.config.js` 位于项目根目录时，`./packages/babel-plugin-use-gesture-taro` 是相对项目根目录的路径；如果插件放在其他位置，修改对应的相对路径即可。
+- 插件可以直接用包名 `'babel-plugin-use-gesture-taro'`，或使用 `require.resolve('babel-plugin-use-gesture-taro')`。
+- 本仓库根目录的示例项目使用本地插件路径：`require.resolve('./packages/babel-plugin-use-gesture-taro')`；通过 npm 安装到业务项目后请改用上面的包名写法。
 - 不需要把 `@use-gesture/react` 写进 `compiler.prebundle.include`。
 
-### 插件目录结构
+### 包内目录结构
 
 ```text
-packages/babel-plugin-use-gesture-taro/
+babel-plugin-use-gesture-taro/
 ├── index.js            # Babel 插件入口，负责改写模块引用
 ├── package.json
 ├── README.md
@@ -52,7 +62,7 @@ packages/babel-plugin-use-gesture-taro/
 ```js
 plugins: [
   [
-    require.resolve('./packages/babel-plugin-use-gesture-taro'),
+    'babel-plugin-use-gesture-taro',
     {
       // 默认 '@use-gesture/react'
       source: '@use-gesture/react',
@@ -136,7 +146,7 @@ function Demo() {
 }
 ```
 
-- 小程序构建：Babel 会把上面的 `@use-gesture/react` 改写到 `packages/babel-plugin-use-gesture-taro/runtime/index.js`，`bind()` 返回 Taro 组件可用的 `onTouchStart` / `onTouchMove` / `onTouchEnd` / `onTouchCancel` 事件处理函数（以及需要时的 `onClick` 兼容桥）。
+- 小程序构建：Babel 会把上面的 `@use-gesture/react` 改写到插件包内的 `runtime/index.js`，`bind()` 返回 Taro 组件可用的 `onTouchStart` / `onTouchMove` / `onTouchEnd` / `onTouchCancel` 事件处理函数（以及需要时的 `onClick` 兼容桥）。
 - 项目中通过 `src/use-gesture/index.ts` 再导出的 `useDrag` / `useGesture` / `usePinch` 同样会经过 Babel 改写。
 - 如果使用了 `useGesture(..., { drag: { filterTaps: true } })` 且同时传入 `onClick`，适配层会处理点击过滤，避免拖拽后误触发点击。
 

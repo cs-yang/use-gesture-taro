@@ -3,12 +3,28 @@
   "version": "1.0.0",
   "description": "Babel plugin that redirects @use-gesture/react imports to the Taro runtime adapter",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "runtime"
+  ],
   "keywords": [
     "babel-plugin",
     "use-gesture",
-    "taro"
+    "taro",
+    "weapp",
+    "mini-program"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/csyang/use-gesture-taro.git",
+    "directory": "packages/babel-plugin-use-gesture-taro"
+  },
+  "homepage": "https://github.com/csyang/use-gesture-taro#readme",
+  "bugs": {
+    "url": "https://github.com/csyang/use-gesture-taro/issues"
+  },
   "peerDependencies": {
-    "@babel/core": "^7.24.4"
+    "@babel/core": "^7.24.4",
+    "@use-gesture/react": ">=10.3.1"
   }
 }

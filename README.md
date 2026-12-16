@@ -1,6 +1,6 @@
 # use-gesture-taro
 
-让 Taro 小程序项目直接使用官方 [`@use-gesture/react`](https://github.com/pmndrs/use-gesture) 的本地 Babel 插件与运行时适配层。
+让 Taro 小程序项目直接使用官方 [`@use-gesture/react`](https://github.com/pmndrs/use-gesture) 的 Babel 插件与运行时适配层。插件以 npm 包 [`babel-plugin-use-gesture-taro`](https://www.npmjs.com/package/babel-plugin-use-gesture-taro) 形式提供。
 
 - **小程序（weapp 等）**：编译期重写 `@use-gesture/react` 的导入到 Taro 适配层，适配 Taro 触摸事件，并在 `@use-gesture/core` 求值前补齐小程序运行环境。
 - **H5**：自动跳过改写，使用官方 `@use-gesture/react` 的浏览器实现，同一份业务代码即可跨端运行。
@@ -23,7 +23,11 @@ use-gesture-taro/
 
 ## 快速接入
 
-### 1. 配置 `babel.config.js`
+### 1. 安装插件并配置 `babel.config.js`
+
+```bash
+npm install -D babel-plugin-use-gesture-taro
+```
 
 ```js
 module.exports = {
@@ -37,11 +41,11 @@ module.exports = {
       }
     ]
   ],
-  plugins: [require.resolve('./packages/babel-plugin-use-gesture-taro')]
+  plugins: ['babel-plugin-use-gesture-taro']
 }
 ```
 
-在其他项目中使用时，把 `packages/babel-plugin-use-gesture-taro` 复制到项目中，并调整 `require.resolve` 路径即可。插件选项（`source`、`platforms`、`exclude`、`adapter`、`enabled`）见[插件配置文档](./packages/babel-plugin-use-gesture-taro/README.md)。
+本仓库的示例项目为了直接验证源码，配置的是 `require.resolve('./packages/babel-plugin-use-gesture-taro')`；通过 npm 安装到其他项目后，直接使用上面的包名写法即可。插件选项（`source`、`platforms`、`exclude`、`adapter`、`enabled`）见[插件配置文档](./packages/babel-plugin-use-gesture-taro/README.md)。
 
 ### 2. 配置 `config/index.ts`
 
