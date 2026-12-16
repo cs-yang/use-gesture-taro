@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.swc/
+.npm-cache/
+.DS_Store
+*.log
+*.zip
+project.private.config.json

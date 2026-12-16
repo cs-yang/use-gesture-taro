@@ -1,0 +1,14 @@
+{
+  "miniprogramRoot": "./dist",
+  "projectname": "use-gesture-taro",
+  "description": "use-gesture Taro adapter demo",
+  "appid": "touristappid",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "compileHotReLoad": false,
+    "minified": false
+  },
+  "compileType": "miniprogram"
+}
