@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSpring } from '@react-spring/web'
 import type { SpringValue } from '@react-spring/web'
 
-import type { DragHandlers, DragState } from '../../use-gesture'
+import type { DragHandler, DragState } from '../../use-gesture'
 import { useRefreshTask } from './useRefreshTask'
 import type { PullRefreshPhase, PullRefreshState, RefreshTaskOptions } from './useRefreshTask'
 
@@ -15,15 +15,13 @@ export interface UsePullRefreshOptions extends RefreshTaskOptions {
   refreshHeight?: number
 }
 
-export interface PullRefreshGestureState extends PullRefreshState {
+export interface PullRefreshController extends PullRefreshState {
+  /** Render-facing animated offset of the content and indicator. */
   y: SpringValue<number>
-}
-
-export interface PullRefreshController {
-  /** Render-facing state for the indicator and content offset. */
-  state: PullRefreshGestureState
-  /** Standard drag handlers; spread onto a drag provider or gesture binding. */
-  bindings: DragHandlers
+  /** Gate checked before a vertical pull can start. */
+  canDrag: (offset: number) => boolean
+  /** Single drag callback driven by the vertical drag controller. */
+  onDrag: DragHandler
 }
 
 const PULL_SPRING_CONFIG = { tension: 260, friction: 28 }
@@ -56,8 +54,7 @@ export function usePullRefresh(options: UsePullRefreshOptions): PullRefreshContr
     doneDuration,
     disabled
   })
-  const { phase: taskPhase, canRefresh } = task.state
-  const { updatePull, startRefresh, cancelPull } = task.actions
+  const { phase: taskPhase, canRefresh, updatePull, startRefresh, cancelPull } = task
 
   const activeRef = useRef(false)
   const pulledRawRef = useRef(0)
@@ -134,17 +131,11 @@ export function usePullRefresh(options: UsePullRefreshOptions): PullRefreshContr
     ]
   )
 
-  const state = useMemo<PullRefreshGestureState>(
-    () => ({ phase, refreshHeight, y }),
-    [phase, refreshHeight, y]
-  )
-  const bindings = useMemo<DragHandlers>(
-    () => ({
-      canDrag: () => canRefresh && !settling,
-      onDrag
-    }),
-    [canRefresh, onDrag, settling]
-  )
-
-  return useMemo(() => ({ state, bindings }), [bindings, state])
+  return {
+    phase,
+    refreshHeight,
+    y,
+    canDrag: () => canRefresh && !settling,
+    onDrag
+  }
 }

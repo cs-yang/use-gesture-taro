@@ -3,7 +3,7 @@ import Taro from '@tarojs/taro'
 import { useSpring } from '@react-spring/web'
 import type { SpringValue } from '@react-spring/web'
 
-import type { DragHandlers, DragState } from '../../use-gesture'
+import type { DragHandler, DragState } from '../../use-gesture'
 
 export interface UseSwipeTabsOptions {
   /** Total number of tabs. */
@@ -18,22 +18,17 @@ export interface UseSwipeTabsOptions {
   onChange?: (index: number) => void
 }
 
-export interface SwipeTabsState {
+export interface SwipeTabsController {
   index: number
   width: number
   /** Animated x offset (px) of the tab track. */
   x: SpringValue<number>
-}
-
-export interface SwipeTabsActions {
+  /** Animates the track to the given tab index. */
   setIndex: (index: number) => void
-}
-
-export interface SwipeTabsController {
-  state: SwipeTabsState
-  actions: SwipeTabsActions
-  /** Standard drag handlers; spread onto a drag provider or gesture binding. */
-  bindings: DragHandlers
+  /** Gate checked before a horizontal swipe can start. */
+  canDrag: (offsetX: number) => boolean
+  /** Single drag callback driven by the horizontal drag controller. */
+  onDrag: DragHandler
 }
 
 const SPRING_CONFIG = { tension: 300, friction: 36 }
@@ -158,18 +153,5 @@ export function useSwipeTabs(options: UseSwipeTabsOptions): SwipeTabsController 
     [api, settle]
   )
 
-  const state = useMemo<SwipeTabsState>(
-    () => ({ index, width: detectedWidth, x }),
-    [detectedWidth, index, x]
-  )
-  const actions = useMemo<SwipeTabsActions>(() => ({ setIndex }), [setIndex])
-  const bindings = useMemo<DragHandlers>(
-    () => ({
-      canDrag: canSwipe,
-      onDrag
-    }),
-    [canSwipe, onDrag]
-  )
-
-  return useMemo(() => ({ state, actions, bindings }), [actions, bindings, state])
+  return { index, width: detectedWidth, x, setIndex, canDrag: canSwipe, onDrag }
 }

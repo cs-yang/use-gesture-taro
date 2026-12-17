@@ -42,9 +42,9 @@ export default function StandalonePullPage() {
     threshold: 56,
     refreshHeight: 56
   })
-  const vertical = useVerticalDragController(pull.bindings)
+  const vertical = useVerticalDragController(pull)
   const axis = useAxisDrag({ vertical })
-  const { phase, refreshHeight, y } = pull.state
+  const { phase, refreshHeight, y } = pull
 
   const styles = useMemo(
     () => ({
@@ -80,8 +80,8 @@ export default function StandalonePullPage() {
           </Text>
         </View>
         <Text className='mt-2 block text-sm leading-normal text-slate-500'>
-          用 usePullRefresh 取 state/bindings，再交给 useVerticalDragController + useAxisDrag
-          直接绑定到普通 View；按住下方列表区域向下拖动。
+          用 usePullRefresh 取 phase/refreshHeight/y 与 canDrag/onDrag，再交给 useVerticalDragController +
+          useAxisDrag 直接绑定到普通 View；按住下方列表区域向下拖动。
         </Text>
         <View className='mt-3 flex rounded-lg bg-slate-50 p-3'>
           <View className='flex-1'>

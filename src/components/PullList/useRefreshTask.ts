@@ -1,5 +1,5 @@
 import type { SpringValue } from '@react-spring/web'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type PullRefreshPhase = 'idle' | 'pulling' | 'ready' | 'refreshing' | 'done'
 
@@ -21,24 +21,16 @@ export interface RefreshTaskOptions {
   disabled?: boolean
 }
 
-export interface RefreshTaskState {
+export interface RefreshTaskController {
   phase: PullRefreshPhase
   /** Whether the current phase allows starting a new refresh. */
   canRefresh: boolean
-}
-
-export interface RefreshTaskActions {
   /** Updates the pulling/ready phase from the current pull distance. */
   updatePull: (distance: number) => void
   /** Runs the refresh task: refreshing -> done -> idle. */
   startRefresh: () => Promise<void>
   /** Cancels an uncommitted pull back to idle. */
   cancelPull: () => void
-}
-
-export interface RefreshTaskController {
-  state: RefreshTaskState
-  actions: RefreshTaskActions
 }
 
 /** Platform-agnostic pull refresh phase and refresh task lifecycle. */
@@ -153,10 +145,5 @@ export function useRefreshTask(options: RefreshTaskOptions): RefreshTaskControll
   const phaseNow = phaseRef.current
   const canRefresh = !disabled && phaseNow !== 'refreshing' && phaseNow !== 'done'
 
-  const state = useMemo<RefreshTaskState>(() => ({ phase, canRefresh }), [canRefresh, phase])
-  const actions = useMemo<RefreshTaskActions>(
-    () => ({ updatePull, startRefresh, cancelPull }),
-    [cancelPull, startRefresh, updatePull]
-  )
-  return useMemo(() => ({ state, actions }), [actions, state])
+  return { phase, canRefresh, updatePull, startRefresh, cancelPull }
 }

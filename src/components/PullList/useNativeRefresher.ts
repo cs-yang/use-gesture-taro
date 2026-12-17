@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import { USE_NATIVE_REFRESHER } from './platform'
 import { useRefreshTask } from './useRefreshTask'
@@ -11,18 +11,13 @@ export interface UseNativeRefresherOptions extends RefreshTaskOptions {
   refreshHeight?: number
 }
 
-export interface NativeRefresherBindings {
+export interface NativeRefresherController extends PullRefreshState {
   /** Props to spread onto the Taro ScrollView. */
   props: Record<string, any>
   /** Resets the refresher when the list scrolls away from the top. */
   onScrollTop: (scrollTop: number) => void
   /** Whether the native refresher currently owns the touch (sync). */
   isNativePulling: () => boolean
-}
-
-export interface NativeRefresherController {
-  state: PullRefreshState
-  bindings: NativeRefresherBindings
 }
 
 /**
@@ -48,8 +43,7 @@ export function useNativeRefresher(options: UseNativeRefresherOptions): NativeRe
     doneDuration,
     disabled
   })
-  const { phase } = task.state
-  const { updatePull, startRefresh, cancelPull } = task.actions
+  const { phase, updatePull, startRefresh, cancelPull } = task
   const enabled = !disabled
   const activeRef = useRef(false)
   const [triggered, setTriggered] = useState(false)
@@ -95,32 +89,20 @@ export function useNativeRefresher(options: UseNativeRefresherOptions): NativeRe
 
   const isNativePulling = useCallback(() => activeRef.current, [])
 
-  const refresherProps = useMemo(
-    () =>
-      enabled && USE_NATIVE_REFRESHER
-        ? {
-            refresherEnabled: true,
-            refresherThreshold: threshold,
-            refresherDefaultStyle: 'none',
-            refresherBackground: 'transparent',
-            refresherTriggered: triggered,
-            onRefresherPulling: handlePulling,
-            onRefresherRefresh: handleRefresh,
-            onRefresherAbort: handleAbort,
-            onRefresherRestore: handleRestore
-          }
-        : {},
-    [enabled, handleAbort, handlePulling, handleRefresh, handleRestore, threshold, triggered]
-  )
+  const props: Record<string, any> =
+    enabled && USE_NATIVE_REFRESHER
+      ? {
+          refresherEnabled: true,
+          refresherThreshold: threshold,
+          refresherDefaultStyle: 'none',
+          refresherBackground: 'transparent',
+          refresherTriggered: triggered,
+          onRefresherPulling: handlePulling,
+          onRefresherRefresh: handleRefresh,
+          onRefresherAbort: handleAbort,
+          onRefresherRestore: handleRestore
+        }
+      : {}
 
-  const state = useMemo<PullRefreshState>(
-    () => ({ phase, refreshHeight }),
-    [phase, refreshHeight]
-  )
-  const bindings = useMemo<NativeRefresherBindings>(
-    () => ({ props: refresherProps, onScrollTop, isNativePulling }),
-    [isNativePulling, onScrollTop, refresherProps]
-  )
-
-  return useMemo(() => ({ state, bindings }), [bindings, state])
+  return { phase, refreshHeight, props, onScrollTop, isNativePulling }
 }

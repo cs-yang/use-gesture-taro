@@ -18,7 +18,7 @@ const PANELS = [
   {
     key: 'beta',
     title: '面板 B',
-    desc: '当前面板由 useSwipeTabs 的 state.index 驱动。',
+    desc: '当前面板由 useSwipeTabs 返回的 index 驱动。',
     badgeClass: 'bg-emerald-50 text-emerald-600',
     dotClass: 'bg-emerald-500'
   },
@@ -34,10 +34,9 @@ const PANELS = [
 export default function StandaloneSwipePage() {
   const [activeIndex, setActiveIndex] = useState(0)
   const swipe = useSwipeTabs({ count: PANELS.length, onChange: setActiveIndex })
-  const horizontal = useHorizontalDragController(swipe.bindings)
+  const horizontal = useHorizontalDragController(swipe)
   const axis = useAxisDrag({ horizontal })
-  const { index, width, x } = swipe.state
-  const { setIndex } = swipe.actions
+  const { index, width, x, setIndex } = swipe
 
   const trackStyle = useMemo(
     () => ({
@@ -58,12 +57,12 @@ export default function StandaloneSwipePage() {
           </Text>
         </View>
         <Text className='mt-2 block text-sm leading-normal text-slate-500'>
-          直接用 swipe.state 渲染轨道，swipe.bindings 交给 useHorizontalDragController +
-          useAxisDrag 绑定到容器，swipe.actions.setIndex 处理点击切换。
+          直接用 swipe 的 index/width/x 渲染轨道，canDrag/onDrag 交给 useHorizontalDragController +
+          useAxisDrag 绑定到容器，setIndex 处理点击切换。
         </Text>
         <View className='mt-3 flex rounded-lg bg-slate-50 p-3'>
           <View className='flex-1'>
-            <Text className='block text-xs text-slate-400'>state.index</Text>
+            <Text className='block text-xs text-slate-400'>index</Text>
             <Text className='mt-1 block text-base font-semibold text-slate-800'>{index}</Text>
           </View>
           <View className='flex-1'>
@@ -73,7 +72,7 @@ export default function StandaloneSwipePage() {
             </Text>
           </View>
           <View className='flex-1'>
-            <Text className='block text-xs text-slate-400'>state.width</Text>
+            <Text className='block text-xs text-slate-400'>width</Text>
             <Text className='mt-1 block text-base font-semibold text-slate-800'>{width}</Text>
           </View>
         </View>

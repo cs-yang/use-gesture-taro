@@ -128,10 +128,10 @@ function GesturePullList({
   })
 
   return (
-    <VerticalDragProvider {...pull.bindings}>
+    <VerticalDragProvider canDrag={pull.canDrag} onDrag={pull.onDrag}>
       <PullListView
         className={className}
-        pull={pull.state}
+        pull={pull}
         pullEnabled={pullEnabled}
         disabled={disabled}
         onLoadMore={onLoadMore}
@@ -178,12 +178,12 @@ function NativePullList({
   return (
     <PullListView
       className={className}
-      pull={refresher.state}
+      pull={refresher}
       pullEnabled={pullEnabled}
       disabled={disabled}
-      refresherProps={refresher.bindings.props}
-      onScrollTop={refresher.bindings.onScrollTop}
-      isNativePulling={refresher.bindings.isNativePulling}
+      refresherProps={refresher.props}
+      onScrollTop={refresher.onScrollTop}
+      isNativePulling={refresher.isNativePulling}
       onLoadMore={onLoadMore}
       hasMore={hasMore}
       lowerThreshold={lowerThreshold}
@@ -259,9 +259,9 @@ function PullListView({
     (event: any) => {
       const top = event?.detail?.scrollTop ?? 0
       onScrollTop?.(top)
-      gesture.handlers.onScroll(top)
+      gesture.onScroll(top)
     },
-    [gesture.handlers.onScroll, onScrollTop]
+    [gesture.onScroll, onScrollTop]
   )
 
   const triggerLoadMore = useCallback(() => {
@@ -364,7 +364,7 @@ function PullListView({
           <ScrollView
             className='h-full touch-pan-y'
             style={{ overscrollBehavior: 'none' }}
-            scrollY={gesture.state.scrollEnabled}
+            scrollY={gesture.scrollEnabled}
             enhanced
             bounces={false}
             showScrollbar={false}
@@ -372,7 +372,7 @@ function PullListView({
             onScrollToLower={triggerLoadMore}
             onScroll={handleScroll}
             {...refresherProps}
-            {...gesture.handlers.touch}
+            {...gesture.touch}
           >
             <View className='relative'>
               {USE_NATIVE_REFRESHER ? indicator : null}

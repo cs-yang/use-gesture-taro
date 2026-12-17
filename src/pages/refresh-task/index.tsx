@@ -40,7 +40,7 @@ export default function RefreshTaskPage() {
     appendEvent('onRefresh 完成')
   }, [appendEvent])
 
-  const { state, actions } = useRefreshTask({
+  const { phase, canRefresh, updatePull, startRefresh, cancelPull } = useRefreshTask({
     onRefresh: handleRefresh,
     threshold: 56,
     minRefreshDuration: 350,
@@ -48,7 +48,7 @@ export default function RefreshTaskPage() {
   })
 
   const simulatePull = (distance: number) => {
-    actions.updatePull(distance)
+    updatePull(distance)
     appendEvent(`updatePull(${distance})`)
   }
 
@@ -58,7 +58,7 @@ export default function RefreshTaskPage() {
         <View className='flex items-center justify-between'>
           <Text className='text-lg font-semibold text-slate-800'>useRefreshTask 独立使用</Text>
           <Text className='rounded-full bg-indigo-50 px-2.5 py-1 text-xs text-indigo-600'>
-            state + actions
+            phase + canRefresh
           </Text>
         </View>
         <Text className='mt-2 block text-sm leading-normal text-slate-500'>
@@ -67,12 +67,12 @@ export default function RefreshTaskPage() {
         <View className='mt-3 rounded-lg bg-slate-50 p-3'>
           <View className='flex items-center justify-between'>
             <Text className='text-xs text-slate-400'>当前 phase</Text>
-            <Text className='text-sm font-semibold text-slate-800'>{PHASE_LABEL[state.phase]}</Text>
+            <Text className='text-sm font-semibold text-slate-800'>{PHASE_LABEL[phase]}</Text>
           </View>
           <View className='mt-2 flex items-center justify-between'>
-            <Text className='text-xs text-slate-400'>state.canRefresh</Text>
+            <Text className='text-xs text-slate-400'>canRefresh</Text>
             <Text className='text-sm font-semibold text-indigo-600'>
-              {String(state.canRefresh)}
+              {String(canRefresh)}
             </Text>
           </View>
           <View className='mt-2 flex items-center justify-between'>
@@ -87,7 +87,7 @@ export default function RefreshTaskPage() {
       </View>
 
       <View className='mt-3 rounded-[12px] bg-white p-4 shadow-sm'>
-        <Text className='text-sm font-medium text-slate-700'>actions.updatePull</Text>
+        <Text className='text-sm font-medium text-slate-700'>updatePull</Text>
         <View className='mt-2 flex flex-wrap'>
           {PRESETS.map((preset) => (
             <View
@@ -104,7 +104,7 @@ export default function RefreshTaskPage() {
             className='mr-2 flex-1 rounded-lg bg-indigo-500 py-2.5'
             onClick={() => {
               appendEvent('startRefresh()')
-              void actions.startRefresh()
+              void startRefresh()
             }}
           >
             <Text className='block text-center text-sm font-medium text-white'>
@@ -114,7 +114,7 @@ export default function RefreshTaskPage() {
           <View
             className='flex-1 rounded-lg bg-slate-100 py-2.5'
             onClick={() => {
-              actions.cancelPull()
+              cancelPull()
               appendEvent('cancelPull()')
             }}
           >

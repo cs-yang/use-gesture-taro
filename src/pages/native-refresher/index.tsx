@@ -42,8 +42,7 @@ export default function NativeRefresherPage() {
     minRefreshDuration: 350,
     doneDuration: 350
   })
-  const { phase, refreshHeight } = refresher.state
-  const { props, onScrollTop } = refresher.bindings
+  const { phase, refreshHeight, props, onScrollTop } = refresher
 
   const label =
     phase === 'pulling'
@@ -66,12 +65,12 @@ export default function NativeRefresherPage() {
           </Text>
         </View>
         <Text className='mt-2 block text-sm leading-normal text-slate-500'>
-          直接把 bindings.props 展开到 ScrollView，onScroll 时回调
-          bindings.onScrollTop；{USE_NATIVE_REFRESHER ? '当前 weapp 环境下原生 refresher 生效，在顶部下拉体验。' : '当前非 weapp 环境下 refresher props 为空，页面向下滚动可查看布局。'}
+          直接把 props 展开到 ScrollView，onScroll 时回调
+          onScrollTop；{USE_NATIVE_REFRESHER ? '当前 weapp 环境下原生 refresher 生效，在顶部下拉体验。' : '当前非 weapp 环境下 refresher props 为空，页面向下滚动可查看布局。'}
         </Text>
         <View className='mt-3 flex rounded-lg bg-slate-50 p-3'>
           <View className='flex-1'>
-            <Text className='block text-xs text-slate-400'>state.phase</Text>
+            <Text className='block text-xs text-slate-400'>phase</Text>
             <Text className='mt-1 block text-base font-semibold text-slate-800'>
               {PHASE_LABEL[phase]}
             </Text>

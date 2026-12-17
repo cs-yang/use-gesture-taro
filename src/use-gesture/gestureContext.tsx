@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { createContext, useContext, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useRef, useState } from 'react'
 
 /**
  * Unified, use-gesture-style drag event passed to axis drag controllers.
@@ -41,20 +41,17 @@ function useDragController(handlers: Partial<DragHandlers>): DragController {
   handlersRef.current = handlers
   const [isDragging, setIsDragging] = useState(false)
 
-  return useMemo<DragController>(
-    () => ({
-      isDragging,
-      canDrag(offset) {
-        return handlersRef.current.canDrag ? handlersRef.current.canDrag(offset) : true
-      },
-      onDrag(state) {
-        if (state.first) setIsDragging(true)
-        handlersRef.current.onDrag?.(state)
-        if (state.last) setIsDragging(false)
-      }
-    }),
-    [isDragging]
-  )
+  return {
+    isDragging,
+    canDrag(offset) {
+      return handlersRef.current.canDrag ? handlersRef.current.canDrag(offset) : true
+    },
+    onDrag(state) {
+      if (state.first) setIsDragging(true)
+      handlersRef.current.onDrag?.(state)
+      if (state.last) setIsDragging(false)
+    }
+  }
 }
 
 /** Builds a horizontal drag controller and owns its dragging state. */

@@ -58,8 +58,7 @@ export function SwipeTabs<T extends SwipeTabItem = SwipeTabItem>(props: SwipeTab
     initialIndex,
     onChange
   })
-  const { index, width, x } = swipe.state
-  const { setIndex } = swipe.actions
+  const { index, width, x, setIndex } = swipe
   // Keep the animated style reference stable across re-renders (tab index and
   // parent state updates) so the spring animation is not re-bound mid-flight.
   const trackStyle = useMemo(
@@ -72,7 +71,7 @@ export function SwipeTabs<T extends SwipeTabItem = SwipeTabItem>(props: SwipeTab
   )
 
   return (
-    <HorizontalDragProvider {...swipe.bindings}>
+    <HorizontalDragProvider canDrag={swipe.canDrag} onDrag={swipe.onDrag}>
       <View className={`flex h-full flex-col overflow-hidden ${className}`}>
         <View className='flex shrink-0 items-center border-b border-slate-200 bg-white'>
           {tabs.map((tab, i) => {

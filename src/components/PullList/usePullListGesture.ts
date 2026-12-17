@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useRef } from 'react'
 
 import {
   useAxisDrag,
@@ -25,20 +25,13 @@ export interface UsePullListGestureOptions {
   isNativePulling: () => boolean
 }
 
-export interface PullListGestureState {
+export interface PullListGestureController {
+  /** Whether the ScrollView can scroll natively right now. */
   scrollEnabled: boolean
-}
-
-export interface PullListGestureHandlers {
   /** Touch handlers to spread onto the ScrollView. */
   touch: Record<string, any>
   /** Feeds the ScrollView scrollTop into gesture tracking. */
   onScroll: (scrollTop: number) => void
-}
-
-export interface PullListGestureController {
-  state: PullListGestureState
-  handlers: PullListGestureHandlers
 }
 
 /**
@@ -59,18 +52,17 @@ export function usePullListGesture({
   // to keep the browser from turning that pull into a native pan/overscroll.
   const pullingRef = useRef(false)
 
-  const verticalTarget = useMemo<DragController | undefined>(() => {
-    if (!vertical) return undefined
-    return {
-      isDragging: vertical.isDragging,
-      canDrag: (offset) => vertical.canDrag(offset),
-      onDrag: (state) => {
-        if (state.first && !state.canceled) pullingRef.current = true
-        if (state.last || state.canceled) pullingRef.current = false
-        vertical.onDrag(state)
+  const verticalTarget: DragController | undefined = vertical
+    ? {
+        isDragging: vertical.isDragging,
+        canDrag: (offset) => vertical.canDrag(offset),
+        onDrag: (state) => {
+          if (state.first && !state.canceled) pullingRef.current = true
+          if (state.last || state.canceled) pullingRef.current = false
+          vertical.onDrag(state)
+        }
       }
-    }
-  }, [vertical])
+    : undefined
 
   const axisDrag = useAxisDrag({
     vertical: verticalTarget ?? NOOP_VERTICAL_DRAG,
@@ -110,8 +102,5 @@ export function usePullListGesture({
     !scrollLocked &&
     (USE_NATIVE_REFRESHER || (!isDragging && phase !== 'refreshing' && phase !== 'done'))
 
-  return {
-    state: { scrollEnabled },
-    handlers: { touch: touchHandlers, onScroll }
-  }
+  return { scrollEnabled, touch: touchHandlers, onScroll }
 }

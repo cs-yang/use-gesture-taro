@@ -189,7 +189,7 @@ export default function Index() {
         {[
           {
             title: 'useRefreshTask',
-            desc: '只使用刷新任务状态机（state + actions）',
+            desc: '只使用刷新任务状态机（phase / canRefresh / updatePull）',
             url: '/pages/refresh-task/index'
           },
           {
