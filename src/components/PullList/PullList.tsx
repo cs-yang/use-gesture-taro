@@ -362,7 +362,8 @@ function PullListView({
           style={styles ? (styles.content as any) : undefined}
         >
           <ScrollView
-            className='h-full'
+            className='h-full touch-pan-y'
+            style={{ overscrollBehavior: 'none' }}
             scrollY={gesture.state.scrollEnabled}
             enhanced
             bounces={false}

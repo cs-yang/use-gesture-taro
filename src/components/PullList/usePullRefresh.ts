@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSpring } from '@react-spring/web'
 import type { SpringValue } from '@react-spring/web'
 
@@ -56,13 +56,17 @@ export function usePullRefresh(options: UsePullRefreshOptions): PullRefreshContr
     doneDuration,
     disabled
   })
-  const { phase, canRefresh } = task.state
+  const { phase: taskPhase, canRefresh } = task.state
   const { updatePull, startRefresh, cancelPull } = task.actions
 
   const activeRef = useRef(false)
   const pulledRawRef = useRef(0)
   const lastRawRef = useRef(0)
   const mountedRef = useRef(true)
+  // Whether the done indicator is still collapsing back to the top after the
+  // refresh task already moved to idle.
+  const [settling, setSettling] = useState(false)
+  const phase: PullRefreshPhase = taskPhase === 'idle' && settling ? 'done' : taskPhase
 
   const [{ y }, api] = useSpring(() => ({ y: 0, config: PULL_SPRING_CONFIG }))
 
@@ -78,6 +82,7 @@ export function usePullRefresh(options: UsePullRefreshOptions): PullRefreshContr
     activeRef.current = true
     pulledRawRef.current = 0
     lastRawRef.current = 0
+    setSettling(false)
     api.set({ y: 0 })
   }, [api, canRefresh])
 
@@ -106,10 +111,17 @@ export function usePullRefresh(options: UsePullRefreshOptions): PullRefreshContr
       pulledRawRef.current = 0
       lastRawRef.current = 0
       if (!cancelled && distance >= threshold) {
+        setSettling(true)
         api.start({ y: refreshHeight, config: PULL_SPRING_CONFIG })
         void startRefresh().then(() => {
           if (!mountedRef.current) return
-          api.start({ y: 0, config: COLLAPSE_SPRING_CONFIG })
+          api.start({
+            y: 0,
+            config: COLLAPSE_SPRING_CONFIG,
+            onRest: () => {
+              if (mountedRef.current) setSettling(false)
+            }
+          })
         })
       } else {
         cancelPull()
@@ -125,12 +137,12 @@ export function usePullRefresh(options: UsePullRefreshOptions): PullRefreshContr
   )
   const bindings = useMemo<DragHandlers>(
     () => ({
-      canDrag: () => canRefresh,
+      canDrag: () => canRefresh && !settling,
       onDragStart,
       onDragMove,
       onDragEnd
     }),
-    [canRefresh, onDragEnd, onDragMove, onDragStart]
+    [canRefresh, onDragEnd, onDragMove, onDragStart, settling]
   )
 
   return useMemo(() => ({ state, bindings }), [bindings, state])

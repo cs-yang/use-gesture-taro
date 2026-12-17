@@ -103,7 +103,7 @@ export default function StandaloneSwipePage() {
         })}
       </View>
 
-      <View className='relative min-h-0 flex-1 overflow-hidden' {...axis.handlers}>
+      <View className='relative min-h-0 flex-1 touch-pan-y overflow-hidden' {...axis.handlers}>
         <AnimatedView className='flex h-full' style={trackStyle as any}>
           {PANELS.map((panel, panelIndex) => (
             <View

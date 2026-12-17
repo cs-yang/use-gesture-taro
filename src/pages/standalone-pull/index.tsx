@@ -105,7 +105,7 @@ export default function StandalonePullPage() {
       </View>
 
       <View
-        className='relative min-h-0 flex-1 overflow-hidden'
+        className='relative min-h-0 flex-1 touch-none overflow-hidden'
         {...axis.handlers}
       >
         <AnimatedView

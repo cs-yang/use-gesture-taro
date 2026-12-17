@@ -1,6 +1,6 @@
 {
   "name": "use-gesture-taro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Babel plugin and Taro runtime adapter for @use-gesture/react",
   "scripts": {

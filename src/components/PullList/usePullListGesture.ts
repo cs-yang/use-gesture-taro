@@ -57,6 +57,11 @@ export function usePullListGesture({
   const vertical = useVerticalDrag()
   const isDragging = vertical?.isDragging ?? false
   const scrollTopRef = useRef(0)
+  const canPullRef = useRef(false)
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
+  const touchClaimedRef = useRef(false)
+  canPullRef.current =
+    refreshEnabled && !disabled && phase !== 'refreshing' && phase !== 'done'
 
   const axisDrag = useAxisDrag({
     vertical: vertical ?? NOOP_VERTICAL_DRAG,
@@ -73,6 +78,59 @@ export function usePullListGesture({
     [axisDrag.onNativeScroll]
   )
 
+  // The ScrollView is a native scroller. When the touch is claimed for a
+  // vertical pull at the top, keep the browser from turning it into a native
+  // pan / overscroll / pull-to-refresh instead of our custom gesture.
+  const baseHandlers = axisDrag.handlers
+  const touchHandlers: Record<string, any> = {
+    ...baseHandlers,
+    onTouchStart: (event: any) => {
+      const touch = event?.touches?.[0]
+      touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null
+      touchClaimedRef.current = false
+      baseHandlers.onTouchStart?.(event)
+    },
+    onTouchMove: (event: any) => {
+      const start = touchStartRef.current
+      if (start && event?.touches?.length === 1) {
+        const touch = event.touches[0]
+        const dx = touch.clientX - start.x
+        const dy = touch.clientY - start.y
+        if (!touchClaimedRef.current) {
+          const atTop = scrollTopRef.current <= 0.5
+          if (
+            canPullRef.current &&
+            atTop &&
+            dy >= 6 &&
+            dy > Math.abs(dx) &&
+            vertical &&
+            vertical.canDrag(dy)
+          ) {
+            touchClaimedRef.current = true
+          }
+        }
+        if (
+          touchClaimedRef.current &&
+          event.cancelable !== false &&
+          typeof event.preventDefault === 'function'
+        ) {
+          event.preventDefault()
+        }
+      }
+      baseHandlers.onTouchMove?.(event)
+    },
+    onTouchEnd: (event: any) => {
+      touchStartRef.current = null
+      touchClaimedRef.current = false
+      baseHandlers.onTouchEnd?.(event)
+    },
+    onTouchCancel: (event: any) => {
+      touchStartRef.current = null
+      touchClaimedRef.current = false
+      baseHandlers.onTouchCancel?.(event)
+    }
+  }
+
   const scrollLocked = horizontal?.isDragging ?? false
   const scrollEnabled =
     !scrollLocked &&
@@ -80,6 +138,6 @@ export function usePullListGesture({
 
   return {
     state: { scrollEnabled },
-    handlers: { touch: axisDrag.handlers, onScroll }
+    handlers: { touch: touchHandlers, onScroll }
   }
 }

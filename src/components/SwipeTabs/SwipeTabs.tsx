@@ -98,7 +98,7 @@ export function SwipeTabs<T extends SwipeTabItem = SwipeTabItem>(props: SwipeTab
           })}
         </View>
 
-        <View className={`relative flex-1 overflow-hidden ${contentClassName}`}>
+        <View className={`relative flex-1 touch-pan-y overflow-hidden ${contentClassName}`}>
           <AnimatedView className='flex h-full' style={trackStyle as any}>
             {tabs.map((tab, i) => (
               <TabPanel key={tab.key} width={width} onRefresh={() => onRefresh(tab, i)}>
