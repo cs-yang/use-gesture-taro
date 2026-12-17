@@ -42,7 +42,7 @@ module.exports = {
 注意：
 
 - 插件可以直接用包名 `'babel-plugin-use-gesture-taro'`，或使用 `require.resolve('babel-plugin-use-gesture-taro')`。
-- 本仓库根目录的示例项目使用本地插件路径：`require.resolve('./packages/babel-plugin-use-gesture-taro')`；通过 npm 安装到业务项目后请改用上面的包名写法。
+- 本仓库根目录的示例项目同样使用 npm 安装的 `babel-plugin-use-gesture-taro`；如需验证本地 `packages/babel-plugin-use-gesture-taro` 的源码改动，可临时改用 `require.resolve('./packages/babel-plugin-use-gesture-taro')`。
 - 不需要把 `@use-gesture/react` 写进 `compiler.prebundle.include`。
 
 ### 包内目录结构

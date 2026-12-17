@@ -11,5 +11,5 @@ module.exports = {
       }
     ]
   ],
-  plugins: [require.resolve('./packages/babel-plugin-use-gesture-taro')]
+  plugins: ['babel-plugin-use-gesture-taro']
 }

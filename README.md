@@ -45,7 +45,7 @@ module.exports = {
 }
 ```
 
-本仓库的示例项目为了直接验证源码，配置的是 `require.resolve('./packages/babel-plugin-use-gesture-taro')`；通过 npm 安装到其他项目后，直接使用上面的包名写法即可。插件选项（`source`、`platforms`、`exclude`、`adapter`、`enabled`）见[插件配置文档](./packages/babel-plugin-use-gesture-taro/README.md)。
+本仓库的示例项目同样使用 npm 安装的 `babel-plugin-use-gesture-taro` 包；本地源码位于 `packages/babel-plugin-use-gesture-taro` 供开发调试。插件选项（`source`、`platforms`、`exclude`、`adapter`、`enabled`）见[插件配置文档](./packages/babel-plugin-use-gesture-taro/README.md)。
 
 ### 2. 配置 `config/index.ts`
 
