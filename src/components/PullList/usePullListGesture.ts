@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 
 import {
   useAxisDrag,
@@ -55,14 +55,25 @@ export function usePullListGesture({
   const vertical = useVerticalDrag()
   const isDragging = vertical?.isDragging ?? false
   const scrollTopRef = useRef(0)
-  const canPullRef = useRef(false)
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
-  const touchClaimedRef = useRef(false)
-  canPullRef.current =
-    refreshEnabled && !disabled && phase !== 'refreshing' && phase !== 'done'
+  // Set once use-gesture locks the gesture onto the vertical drag; used only
+  // to keep the browser from turning that pull into a native pan/overscroll.
+  const pullingRef = useRef(false)
+
+  const verticalTarget = useMemo<DragController | undefined>(() => {
+    if (!vertical) return undefined
+    return {
+      isDragging: vertical.isDragging,
+      canDrag: (offset) => vertical.canDrag(offset),
+      onDrag: (state) => {
+        if (state.first && !state.canceled) pullingRef.current = true
+        if (state.last || state.canceled) pullingRef.current = false
+        vertical.onDrag(state)
+      }
+    }
+  }, [vertical])
 
   const axisDrag = useAxisDrag({
-    vertical: vertical ?? NOOP_VERTICAL_DRAG,
+    vertical: verticalTarget ?? NOOP_VERTICAL_DRAG,
     horizontal: horizontal ?? undefined,
     enabled: !disabled && (!!horizontal || !USE_NATIVE_REFRESHER),
     canStartVertical: () => !USE_NATIVE_REFRESHER && refreshEnabled && scrollTopRef.current <= 0.5,
@@ -76,56 +87,21 @@ export function usePullListGesture({
     [axisDrag.onNativeScroll]
   )
 
-  // The ScrollView is a native scroller. When the touch is claimed for a
-  // vertical pull at the top, keep the browser from turning it into a native
-  // pan / overscroll / pull-to-refresh instead of our custom gesture.
+  // The ScrollView is a native scroller. Once the vertical drag owns the
+  // touch, keep the browser from turning it into a native pan / overscroll /
+  // pull-to-refresh instead of our custom gesture.
   const baseHandlers = axisDrag.handlers
   const touchHandlers: Record<string, any> = {
     ...baseHandlers,
-    onTouchStart: (event: any) => {
-      const touch = event?.touches?.[0]
-      touchStartRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null
-      touchClaimedRef.current = false
-      baseHandlers.onTouchStart?.(event)
-    },
     onTouchMove: (event: any) => {
-      const start = touchStartRef.current
-      if (start && event?.touches?.length === 1) {
-        const touch = event.touches[0]
-        const dx = touch.clientX - start.x
-        const dy = touch.clientY - start.y
-        if (!touchClaimedRef.current) {
-          const atTop = scrollTopRef.current <= 0.5
-          if (
-            canPullRef.current &&
-            atTop &&
-            dy >= 6 &&
-            dy > Math.abs(dx) &&
-            vertical &&
-            vertical.canDrag(dy)
-          ) {
-            touchClaimedRef.current = true
-          }
-        }
-        if (
-          touchClaimedRef.current &&
-          event.cancelable !== false &&
-          typeof event.preventDefault === 'function'
-        ) {
-          event.preventDefault()
-        }
+      if (
+        pullingRef.current &&
+        event?.cancelable !== false &&
+        typeof event?.preventDefault === 'function'
+      ) {
+        event.preventDefault()
       }
       baseHandlers.onTouchMove?.(event)
-    },
-    onTouchEnd: (event: any) => {
-      touchStartRef.current = null
-      touchClaimedRef.current = false
-      baseHandlers.onTouchEnd?.(event)
-    },
-    onTouchCancel: (event: any) => {
-      touchStartRef.current = null
-      touchClaimedRef.current = false
-      baseHandlers.onTouchCancel?.(event)
     }
   }
 
