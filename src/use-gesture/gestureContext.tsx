@@ -1,12 +1,27 @@
 import type { ReactNode } from 'react'
 import { createContext, useContext, useMemo, useRef, useState } from 'react'
 
+/**
+ * Unified, use-gesture-style drag event passed to axis drag controllers.
+ * `first` / `last` mark the start / end of a drag, `movement` is the offset
+ * (px) along the locked axis.
+ */
+export interface DragState {
+  first: boolean
+  last: boolean
+  movement: number
+  direction: number
+  velocity: number
+  canceled: boolean
+}
+
+export type DragHandler = (state: DragState) => void
+
 /** Full drag-handler contract returned by drag gesture hooks and accepted by controllers. */
 export interface DragHandlers {
+  /** Gate checked before an axis can be locked for this drag. */
   canDrag: (offset: number) => boolean
-  onDragStart: () => void
-  onDragMove: (offset: number) => void
-  onDragEnd: (offset: number, direction: number, velocity: number, cancelled?: boolean) => void
+  onDrag: DragHandler
 }
 
 export interface DragController extends DragHandlers {
@@ -32,16 +47,10 @@ function useDragController(handlers: Partial<DragHandlers>): DragController {
       canDrag(offset) {
         return handlersRef.current.canDrag ? handlersRef.current.canDrag(offset) : true
       },
-      onDragStart() {
-        setIsDragging(true)
-        handlersRef.current.onDragStart?.()
-      },
-      onDragMove(offset) {
-        handlersRef.current.onDragMove?.(offset)
-      },
-      onDragEnd(offset, direction, velocity, cancelled) {
-        setIsDragging(false)
-        handlersRef.current.onDragEnd?.(offset, direction, velocity, cancelled)
+      onDrag(state) {
+        if (state.first) setIsDragging(true)
+        handlersRef.current.onDrag?.(state)
+        if (state.last) setIsDragging(false)
       }
     }),
     [isDragging]
@@ -66,28 +75,16 @@ export type HorizontalDragProviderProps = DragProviderProps
 export type VerticalDragProviderProps = DragProviderProps
 
 /** Provides a self-contained horizontal drag controller to descendants. */
-export function HorizontalDragProvider({
-  canDrag,
-  onDragStart,
-  onDragMove,
-  onDragEnd,
-  children
-}: DragProviderProps) {
-  const controller = useHorizontalDragController({ canDrag, onDragStart, onDragMove, onDragEnd })
+export function HorizontalDragProvider({ canDrag, onDrag, children }: DragProviderProps) {
+  const controller = useHorizontalDragController({ canDrag, onDrag })
   return (
     <HorizontalDragContext.Provider value={controller}>{children}</HorizontalDragContext.Provider>
   )
 }
 
 /** Provides a self-contained vertical drag controller to descendants. */
-export function VerticalDragProvider({
-  canDrag,
-  onDragStart,
-  onDragMove,
-  onDragEnd,
-  children
-}: DragProviderProps) {
-  const controller = useVerticalDragController({ canDrag, onDragStart, onDragMove, onDragEnd })
+export function VerticalDragProvider({ canDrag, onDrag, children }: DragProviderProps) {
+  const controller = useVerticalDragController({ canDrag, onDrag })
   return <VerticalDragContext.Provider value={controller}>{children}</VerticalDragContext.Provider>
 }
 

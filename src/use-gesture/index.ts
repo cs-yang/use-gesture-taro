@@ -11,8 +11,10 @@ export {
 } from './gestureContext'
 export type {
   DragController,
+  DragHandler,
   DragHandlers,
   DragProviderProps,
+  DragState,
   HorizontalDragController,
   HorizontalDragProviderProps,
   HorizontalDragHandlers,

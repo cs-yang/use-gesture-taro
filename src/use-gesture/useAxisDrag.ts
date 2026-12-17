@@ -49,6 +49,7 @@ export function useAxisDrag(options: UseAxisDragOptions) {
   const lastXRef = useRef({ direction: 0, velocity: 0 })
   const lastYRef = useRef(0)
   const verticalStartYRef = useRef(0)
+  const axisStartedRef = useRef(false)
 
   const lock = useGestureLock({
     lockThreshold,
@@ -70,19 +71,16 @@ export function useAxisDrag(options: UseAxisDragOptions) {
           horizontalTarget &&
           horizontalTarget.canDrag(mx)
         ) {
-          horizontalTarget.onDragStart()
           return 'x'
         }
         if (canVerticalDrag) {
           // At the boundary, outward horizontal movement cannot drag further,
           // so a downward component should claim the gesture.
-          verticalTarget!.onDragStart()
           return 'y'
         }
         return 'none'
       }
       if (canVerticalDrag) {
-        verticalTarget!.onDragStart()
         return 'y'
       }
       // Vertical movement: let the native scroll container scroll. If it
@@ -107,6 +105,7 @@ export function useAxisDrag(options: UseAxisDragOptions) {
       if (first) {
         lastXRef.current = { direction: 0, velocity: 0 }
         lastYRef.current = my
+        axisStartedRef.current = false
         // If this touch first scrolled the container natively, start measuring
         // the vertical drag from the moment it reaches the top instead of jumping.
         verticalStartYRef.current = lock.begin() ? my : 0
@@ -120,7 +119,17 @@ export function useAxisDrag(options: UseAxisDragOptions) {
       // A refresh/pull started during this drag: abort the horizontal drag and
       // keep ignoring horizontal movement for the rest of the touch.
       if (lock.axis === 'x' && !canHorizontalNow) {
-        horizontalRef.current?.onDragEnd(0, 0, 0, true)
+        if (axisStartedRef.current) {
+          horizontalRef.current?.onDrag({
+            first: false,
+            last: true,
+            movement: 0,
+            direction: 0,
+            velocity: 0,
+            canceled: true
+          })
+        }
+        axisStartedRef.current = false
         lock.axis = 'scroll'
       }
 
@@ -141,26 +150,49 @@ export function useAxisDrag(options: UseAxisDragOptions) {
         verticalStartYRef.current = my - dy
         lock.axis = 'y'
         current = 'y'
-        verticalRef.current.onDragStart()
-        verticalRef.current.onDragMove(0)
       }
 
       if (current === 'x') {
         if (dx !== 0) lastXRef.current = { direction: dx, velocity: vx }
-        horizontalRef.current?.onDragMove(mx)
+        const horizontalTarget = horizontalRef.current
+        if (horizontalTarget) {
+          const isLast = !!last
+          horizontalTarget.onDrag({
+            first: !axisStartedRef.current,
+            last: isLast,
+            movement: mx,
+            direction: isLast
+              ? lastXRef.current.direction || Math.sign(mx)
+              : lastXRef.current.direction,
+            velocity: lastXRef.current.velocity,
+            canceled: !!canceled
+          })
+          axisStartedRef.current = true
+        }
         if (last) {
-          const direction = lastXRef.current.direction || Math.sign(mx)
-          horizontalRef.current?.onDragEnd(mx, direction, lastXRef.current.velocity, !!canceled)
+          axisStartedRef.current = false
           lock.end()
         }
       } else if (current === 'y') {
         const distance = my - verticalStartYRef.current
-        verticalRef.current?.onDragMove(distance)
+        const verticalTarget = verticalRef.current
+        if (verticalTarget) {
+          verticalTarget.onDrag({
+            first: !axisStartedRef.current,
+            last: !!last,
+            movement: distance,
+            direction: 0,
+            velocity: 0,
+            canceled: !!canceled
+          })
+          axisStartedRef.current = true
+        }
         if (last) {
-          verticalRef.current?.onDragEnd(distance, 0, 0, !!canceled)
+          axisStartedRef.current = false
           lock.end()
         }
       } else if (last) {
+        axisStartedRef.current = false
         lock.end()
       }
     },

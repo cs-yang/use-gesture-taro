@@ -3,7 +3,7 @@ import Taro from '@tarojs/taro'
 import { useSpring } from '@react-spring/web'
 import type { SpringValue } from '@react-spring/web'
 
-import type { DragHandlers } from '../../use-gesture'
+import type { DragHandlers, DragState } from '../../use-gesture'
 
 export interface UseSwipeTabsOptions {
   /** Total number of tabs. */
@@ -127,41 +127,35 @@ export function useSwipeTabs(options: UseSwipeTabsOptions): SwipeTabsController 
     return false
   }, [])
 
-  const onDragStart = useCallback(() => {}, [])
-
-  const onDragMove = useCallback(
-    (offsetX: number) => {
+  const onDrag = useCallback(
+    ({ last, movement, direction, velocity, canceled }: DragState) => {
       const current = indexRef.current
       const width = widthRef.current
-      const atStart = current <= 0 && offsetX > 0
-      const atEnd = current >= countRef.current - 1 && offsetX < 0
-      const constrained =
-        atStart || atEnd
-          ? clamp(offsetX * 0.3, -width * 0.25, width * 0.25)
-          : clamp(offsetX, -width, width)
-      api.set({ x: -current * width + constrained })
-    },
-    [api]
-  )
+      // A canceled end without movement (external abort) should spring back
+      // from the current offset instead of snapping to the base position.
+      if (!(canceled && last && movement === 0)) {
+        const atStart = current <= 0 && movement > 0
+        const atEnd = current >= countRef.current - 1 && movement < 0
+        const constrained =
+          atStart || atEnd
+            ? clamp(movement * 0.3, -width * 0.25, width * 0.25)
+            : clamp(movement, -width, width)
+        api.set({ x: -current * width + constrained })
+      }
+      if (!last) return
 
-  const onDragEnd = useCallback(
-    (offsetX: number, direction: number, velocity: number, cancelled = false) => {
-      const current = indexRef.current
-      const width = widthRef.current
       const countNow = countRef.current
       let step = 0
-
-      if (!cancelled && countNow > 1) {
-        if (Math.abs(offsetX) > width * thresholdRef.current) {
-          step = offsetX < 0 ? 1 : -1
+      if (!canceled && countNow > 1) {
+        if (Math.abs(movement) > width * thresholdRef.current) {
+          step = movement < 0 ? 1 : -1
         } else if (velocity >= velocityThresholdRef.current && direction !== 0) {
           step = direction < 0 ? 1 : -1
         }
       }
-
       settle(current + step)
     },
-    [settle]
+    [api, settle]
   )
 
   const state = useMemo<SwipeTabsState>(
@@ -172,11 +166,9 @@ export function useSwipeTabs(options: UseSwipeTabsOptions): SwipeTabsController 
   const bindings = useMemo<DragHandlers>(
     () => ({
       canDrag: canSwipe,
-      onDragStart,
-      onDragMove,
-      onDragEnd
+      onDrag
     }),
-    [canSwipe, onDragEnd, onDragMove, onDragStart]
+    [canSwipe, onDrag]
   )
 
   return useMemo(() => ({ state, actions, bindings }), [actions, bindings, state])

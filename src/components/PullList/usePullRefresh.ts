@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSpring } from '@react-spring/web'
 import type { SpringValue } from '@react-spring/web'
 
-import type { DragHandlers } from '../../use-gesture'
+import type { DragHandlers, DragState } from '../../use-gesture'
 import { useRefreshTask } from './useRefreshTask'
 import type { PullRefreshPhase, PullRefreshState, RefreshTaskOptions } from './useRefreshTask'
 
@@ -77,40 +77,34 @@ export function usePullRefresh(options: UsePullRefreshOptions): PullRefreshContr
     }
   }, [])
 
-  const onDragStart = useCallback(() => {
-    if (!canRefresh) return
-    activeRef.current = true
-    pulledRawRef.current = 0
-    lastRawRef.current = 0
-    setSettling(false)
-    api.set({ y: 0 })
-  }, [api, canRefresh])
-
-  const onDragMove = useCallback(
-    (rawDistance: number) => {
+  const onDrag = useCallback(
+    ({ first, last, movement, canceled }: DragState) => {
+      if (first) {
+        if (!canRefresh) return
+        activeRef.current = true
+        pulledRawRef.current = 0
+        lastRawRef.current = 0
+        setSettling(false)
+        api.set({ y: 0 })
+      }
       if (!activeRef.current) return
       // Only accumulate downward deltas during this touch. Upward movement is
       // ignored instead of rewinding, but pulling down again starts adding
       // immediately from the current position without a dead zone.
-      const delta = rawDistance - lastRawRef.current
-      lastRawRef.current = rawDistance
-      if (delta <= 0) return
-      pulledRawRef.current += delta
-      const distance = dampRawDistance(pulledRawRef.current, maxDistance)
-      api.set({ y: distance })
-      updatePull(distance)
-    },
-    [api, maxDistance, updatePull]
-  )
-
-  const onDragEnd = useCallback(
-    (_offset: number, _direction: number, _velocity: number, cancelled = false) => {
-      if (!activeRef.current) return
+      const delta = movement - lastRawRef.current
+      lastRawRef.current = movement
+      if (delta > 0) {
+        pulledRawRef.current += delta
+        const distance = dampRawDistance(pulledRawRef.current, maxDistance)
+        api.set({ y: distance })
+        updatePull(distance)
+      }
+      if (!last) return
       activeRef.current = false
       const distance = dampRawDistance(pulledRawRef.current, maxDistance)
       pulledRawRef.current = 0
       lastRawRef.current = 0
-      if (!cancelled && distance >= threshold) {
+      if (!canceled && distance >= threshold) {
         setSettling(true)
         api.start({ y: refreshHeight, config: PULL_SPRING_CONFIG })
         void startRefresh().then(() => {
@@ -128,7 +122,16 @@ export function usePullRefresh(options: UsePullRefreshOptions): PullRefreshContr
         api.start({ y: 0, config: COLLAPSE_SPRING_CONFIG })
       }
     },
-    [api, cancelPull, maxDistance, refreshHeight, startRefresh, threshold]
+    [
+      api,
+      canRefresh,
+      cancelPull,
+      maxDistance,
+      refreshHeight,
+      startRefresh,
+      threshold,
+      updatePull
+    ]
   )
 
   const state = useMemo<PullRefreshGestureState>(
@@ -138,11 +141,9 @@ export function usePullRefresh(options: UsePullRefreshOptions): PullRefreshContr
   const bindings = useMemo<DragHandlers>(
     () => ({
       canDrag: () => canRefresh && !settling,
-      onDragStart,
-      onDragMove,
-      onDragEnd
+      onDrag
     }),
-    [canRefresh, onDragEnd, onDragMove, onDragStart, settling]
+    [canRefresh, onDrag, settling]
   )
 
   return useMemo(() => ({ state, bindings }), [bindings, state])

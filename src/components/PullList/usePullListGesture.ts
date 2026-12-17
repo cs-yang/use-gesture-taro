@@ -12,9 +12,7 @@ import type { PullRefreshPhase } from './useRefreshTask'
 const NOOP_VERTICAL_DRAG: DragController = {
   isDragging: false,
   canDrag: () => false,
-  onDragStart() {},
-  onDragMove() {},
-  onDragEnd() {}
+  onDrag() {}
 }
 
 export interface UsePullListGestureOptions {
